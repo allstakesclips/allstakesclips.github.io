@@ -1,0 +1,43 @@
+name: Post clips
+# Posts approved clips to YouTube and Instagram on schedule, so the Mac doesn't have to stay awake.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: post-clips
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: poster
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+          sparse-checkout: .github/poster
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth google-api-python-client
+      - name: Post the next due clip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_HOST: ${{ secrets.IG_HOST }}
+          IG_VER: ${{ secrets.IG_VER }}
+        run: python main/.github/poster/post.py
+      - name: Save results
+        run: |
+          git config user.name "allstakesclips"
+          git config user.email "allstakesclips@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet || (git commit -m "Posting results" && git push)
