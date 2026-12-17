@@ -4,12 +4,12 @@
  "video_url": "https://github.com/allstakesclips/allstakesclips.github.io/releases/download/clips/clip-14.mp4",
  "asset_id": 898061105,
  "platforms": [
-  "youtube",
-  "instagram"
+  "youtube"
  ],
  "minutes_between_platforms": 4,
  "youtube_title": "Could you beat real-life Minecraft for $250,000? #shorts",
  "youtube_description": "Could you beat real-life Minecraft for $250,000?\n\ud83c\udfa5 YouTube: MrBeast\n#mrbeast #mrbeastpartner",
  "instagram_caption": "Could you beat real-life Minecraft for $250,000?\n\ud83c\udfa5 YouTube: MrBeast\n\n#mrbeast #mrbeastpartner",
- "campaign": "MrBeast Video Games"
+ "campaign": "MrBeast Video Games",
+ "instagram_paused": true
 }
