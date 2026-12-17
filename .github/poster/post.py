@@ -37,9 +37,9 @@ def post_youtube(item, path):
     while resp is None:
         _, resp = req.next_chunk()
     url = f"https://youtube.com/shorts/{resp['id']}"
-    time.sleep(5)
-    st = yt.videos().list(part="status", id=resp["id"]).execute().get("items", [{}])[0].get("status", {})
-    if st.get("privacyStatus") != "public":
+    # the upload-only login can't call videos.list, so read the privacy YouTube set from the upload response
+    st = resp.get("status", {})
+    if st.get("privacyStatus", "public") != "public":
         return f"{url} LOCKED-PRIVATE (Google is holding it until the app review is done)"
     return url
 
