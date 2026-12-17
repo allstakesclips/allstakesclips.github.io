@@ -2,7 +2,7 @@
  "id": 11,
  "posted_at": "2026-12-17T23:47:25+00:00",
  "results": {
-  "youtube": "ERROR: <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/videos?part=status&id=L2tugaN2EAI&alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]\">",
+  "youtube": "https://youtube.com/shorts/L2tugaN2EAI",
   "instagram": "ERROR: Instagram: {\"error\":{\"message\":\"API access blocked.\",\"code\":200,\"type\":\"OAuthException\",\"error_subcode\":5258005,\"fbtrace_id\":\"AKeCzvZ7741sM0wmFuoDUgI\"}}"
  }
 }
