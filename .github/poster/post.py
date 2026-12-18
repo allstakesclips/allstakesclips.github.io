@@ -79,13 +79,23 @@ POSTERS = {"youtube": post_youtube, "instagram": post_instagram}
 
 def main():
     os.makedirs("results", exist_ok=True)
-    due = []
+    due, soon = [], []
     for q in sorted(glob.glob("queue/*.json")):
         item = json.load(open(q))
         if os.path.exists(f"results/{item['id']}.json"):
             continue
-        if dt.datetime.fromisoformat(item["when_utc"]) <= now():
+        when = dt.datetime.fromisoformat(item["when_utc"])
+        if when <= now():
             due.append(item)
+        elif when <= now() + dt.timedelta(minutes=50):
+            soon.append((when, item))
+    if not due and soon:
+        # GitHub only runs scheduled jobs every 30 to 40 minutes, so wait here for a post due before the next run
+        when, item = min(soon, key=lambda x: x[0])
+        wait = (when - now()).total_seconds()
+        print(f"Waiting {wait / 60:.0f} min for clip {item['id']}")
+        time.sleep(max(0, wait))
+        due = [item]
     if not due:
         print("Nothing due.")
         return
