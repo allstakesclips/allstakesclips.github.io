@@ -48,19 +48,14 @@ def post_instagram(item, path):
     tok, ig = os.environ["IG_TOKEN"], os.environ["IG_USER_ID"]
     ver, host = os.environ.get("IG_VER") or "v25.0", os.environ.get("IG_HOST") or "graph.facebook.com"
     base = f"https://{host}/{ver}"
-    r = requests.post(f"{base}/{ig}/media", data={"media_type": "REELS", "upload_type": "resumable",
+    # Let Instagram fetch the video from the public release URL (more reliable than the resumable upload)
+    r = requests.post(f"{base}/{ig}/media", data={"media_type": "REELS", "video_url": item["video_url"],
                                                   "caption": item["instagram_caption"], "access_token": tok}, timeout=60)
     if r.status_code >= 400:
         raise RuntimeError(f"Instagram: {r.text[:300]}")
-    j = r.json()
-    cid, uri = j["id"], j.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{ver}/{j['id']}"
-    with open(path, "rb") as f:
-        up = requests.post(uri, data=f, timeout=600, headers={
-            "Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(os.path.getsize(path))})
-    if up.status_code >= 400:
-        raise RuntimeError(f"Instagram upload: {up.text[:300]}")
+    cid = r.json()["id"]
     for _ in range(60):
-        st = requests.get(f"{base}/{cid}", params={"fields": "status_code", "access_token": tok}, timeout=30).json()
+        st = requests.get(f"{base}/{cid}", params={"fields": "status_code,status", "access_token": tok}, timeout=30).json()
         if st.get("status_code") == "FINISHED":
             break
         if st.get("status_code") == "ERROR":
