@@ -72,6 +72,15 @@ def post_instagram(item, path):
 POSTERS = {"youtube": post_youtube, "instagram": post_instagram}
 
 
+def download(url, path):
+    with requests.get(url, stream=True, timeout=300) as r:
+        r.raise_for_status()
+        with open(path, "wb") as f:
+            for chunk in r.iter_content(1 << 20):
+                f.write(chunk)
+    return path
+
+
 def main():
     os.makedirs("results", exist_ok=True)
     due, soon = [], []
@@ -96,25 +105,24 @@ def main():
         return
     item = sorted(due, key=lambda i: i["when_utc"])[0]  # one clip per run, so missed posts don't bunch up
     print(f"Posting clip {item['id']}: {item['youtube_title']}")
-    path = f"/tmp/clip-{item['id']}.mp4"
-    with requests.get(item["video_url"], stream=True, timeout=300) as r:
-        r.raise_for_status()
-        with open(path, "wb") as f:
-            for chunk in r.iter_content(1 << 20):
-                f.write(chunk)
+    path = download(item["video_url"], f"/tmp/clip-{item['id']}.mp4")
+    # YouTube can get a longer story cut than TikTok/Instagram (searchable, fuller context)
+    yt_path = download(item["youtube_video_url"], f"/tmp/clip-{item['id']}-yt.mp4") if item.get("youtube_video_url") else path
     results = {}
     for i, plat in enumerate(item.get("platforms", ["youtube", "instagram"])):
         if i:
             time.sleep(60 * item.get("minutes_between_platforms", 4))
         try:
-            results[plat] = POSTERS[plat](item, path)
+            results[plat] = POSTERS[plat](item, yt_path if plat == "youtube" else path)
         except Exception as e:  # keep going with the other platform
             results[plat] = f"ERROR: {e}"
         print(f"  {plat}: {results[plat]}")
     json.dump({"id": item["id"], "posted_at": now().isoformat(timespec="seconds"), "results": results},
               open(f"results/{item['id']}.json", "w"), indent=1)
-    if all(not str(v).startswith("ERROR") for v in results.values()) and item.get("asset_id"):
-        requests.delete(f"https://api.github.com/repos/{REPO}/releases/assets/{item['asset_id']}", headers=GH, timeout=30)
+    if all(not str(v).startswith("ERROR") for v in results.values()):
+        for key in ("asset_id", "youtube_asset_id"):
+            if item.get(key):
+                requests.delete(f"https://api.github.com/repos/{REPO}/releases/assets/{item[key]}", headers=GH, timeout=30)
 
 
 if __name__ == "__main__":
