@@ -49,8 +49,11 @@ def post_instagram(item, path):
     ver, host = os.environ.get("IG_VER") or "v25.0", os.environ.get("IG_HOST") or "graph.facebook.com"
     base = f"https://{host}/{ver}"
     # Let Instagram fetch the video from the public release URL (more reliable than the resumable upload)
-    r = requests.post(f"{base}/{ig}/media", data={"media_type": "REELS", "video_url": item["video_url"],
-                                                  "caption": item["instagram_caption"], "access_token": tok}, timeout=60)
+    data = {"media_type": "REELS", "video_url": item["video_url"],
+            "caption": item["instagram_caption"], "access_token": tok}
+    if item.get("instagram_trial"):  # Trial Reel: shown to non-followers first, graduates to the grid if it does well
+        data["trial_params"] = json.dumps({"graduation_strategy": "SS_PERFORMANCE"})
+    r = requests.post(f"{base}/{ig}/media", data=data, timeout=60)
     if r.status_code >= 400:
         raise RuntimeError(f"Instagram: {r.text[:300]}")
     cid = r.json()["id"]
