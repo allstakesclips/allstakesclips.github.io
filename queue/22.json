@@ -4,8 +4,7 @@
  "video_url": "https://github.com/allstakesclips/allstakesclips.github.io/releases/download/clips/clip-22.mp4",
  "asset_id": 906687724,
  "platforms": [
-  "youtube",
-  "instagram"
+  "youtube"
  ],
  "minutes_between_platforms": 4,
  "youtube_title": "He Broke a Pinky Swear in Real Life Among Us \u2013 Then Got Exposed #shorts",
@@ -13,5 +12,6 @@
  "instagram_caption": "Is breaking a pinky swear ever okay when there's this much at stake?\nHe Broke a Pinky Swear in Real Life Among Us \u2013 Then Got Exposed\n\ud83c\udfa5 YouTube: MrBeast\n\n#mrbeast #mrbeastpartner",
  "campaign": "MrBeast Video Games",
  "variant": "",
- "instagram_trial": true
+ "instagram_trial": true,
+ "instagram_paused": "trial reels need more followers"
 }
