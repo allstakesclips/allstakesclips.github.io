@@ -31,6 +31,8 @@ def post_youtube(item, path):
     yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
     body = {"snippet": {"title": item["youtube_title"], "description": item["youtube_description"], "categoryId": "24"},
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+    if item.get("ai_generated"):  # YouTube's altered or synthetic content label
+        body["status"]["containsSyntheticMedia"] = True
     req = yt.videos().insert(part="snippet,status", body=body,
                              media_body=MediaFileUpload(path, chunksize=-1, resumable=True))
     resp = None
@@ -53,6 +55,8 @@ def post_instagram(item, path):
             "caption": item["instagram_caption"], "access_token": tok}
     if item.get("instagram_trial"):  # Trial Reel: shown to non-followers first, graduates to the grid if it does well
         data["trial_params"] = json.dumps({"graduation_strategy": "SS_PERFORMANCE"})
+    if item.get("ai_generated"):  # Instagram's AI info label
+        data["is_ai_generated"] = "true"
     r = requests.post(f"{base}/{ig}/media", data=data, timeout=60)
     if r.status_code >= 400:
         raise RuntimeError(f"Instagram: {r.text[:300]}")
