@@ -20,8 +20,8 @@ jobs:
           done
           echo "=== google drive"
           curl -sL -o t_drive.mp4 "https://drive.usercontent.google.com/download?id=1aFfzQtsOQuVSylsm8pAZGWkJb_6ECY5b&export=download&confirm=t"
-          ls -la t_drive.mp4; ffprobe -v error -show_entries stream=width,height:format=duration -of csv=p=0 t_drive.mp4 | head -3
-          ffmpeg -v error -y -ss 900 -t 60 -i t_drive.mp4 -c copy t_cut.mp4 && ls -la t_cut.mp4
+          ls -la t_drive.mp4; ffprobe -v error -show_entries stream=codec_type,width,height:format=duration -of csv=p=0 t_drive.mp4 | head -3
+          ffmpeg -v error -y -ss 300 -t 60 -i t_drive.mp4 -vn -ac 1 -ar 16000 t_cut.wav; ls -la t_cut.wav; cp t_cut.wav t_cut.mp4 && ls -la t_cut.mp4
           echo "=== transcription speed check"
           pip install -q faster-whisper 2>&1 | tail -1
           F=$(ls t_cut.mp4 t_default.* 2>/dev/null | head -1)
