@@ -16,9 +16,13 @@ jobs:
             timeout 240 yt-dlp $A -f "bv*[height<=1080]+ba/b[height<=1080]/b" --download-sections "*0-60" -o "t_$client.%(ext)s" "$U" 2>&1 | tail -4
             ls -la t_$client.* 2>/dev/null && ffprobe -v error -show_entries stream=width,height -of csv=p=0 t_$client.* 2>/dev/null | head -2
           done
+          echo "=== google drive"
+          curl -sL -o t_drive.mp4 "https://drive.usercontent.google.com/download?id=1aFfzQtsOQuVSylsm8pAZGWkJb_6ECY5b&export=download&confirm=t"
+          ls -la t_drive.mp4; ffprobe -v error -show_entries stream=width,height:format=duration -of csv=p=0 t_drive.mp4 | head -3
+          ffmpeg -v error -y -ss 900 -t 60 -i t_drive.mp4 -c copy t_cut.mp4 && ls -la t_cut.mp4
           echo "=== transcription speed check"
           pip install -q faster-whisper 2>&1 | tail -1
-          F=$(ls t_*.mp4 t_*.webm t_*.mkv 2>/dev/null | head -1)
+          F=$(ls t_cut.mp4 t_default.* 2>/dev/null | head -1)
           if [ -n "$F" ]; then
             python - "$F" <<'PY'
           import sys, time
